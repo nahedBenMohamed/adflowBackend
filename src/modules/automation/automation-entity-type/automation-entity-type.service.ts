@@ -384,7 +384,16 @@ export class AutomationEntityTypeService {
     const processId = automation.processId;
     await this.repository.save(automation.update({ processId: null }));
 
-    await this.processService.delete({ accountId: automation.accountId, processId });
+    if (processId) {
+      try {
+        await this.processService.delete({ accountId: automation.accountId, processId });
+      } catch (error) {
+        console.warn(
+          `Skip deleting old automation process ${processId}; it may still have running Zeebe instances. Continuing without deleting it.`,
+          error,
+        );
+      }
+    }
 
     return automation;
   }

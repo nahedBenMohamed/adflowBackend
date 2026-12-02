@@ -115,16 +115,22 @@ export class MailboxManualService implements MailProvider {
       throw new Error('No mailboxId or settings provided');
     }
     const localSettings = settings ?? (await this.repository.findOneBy({ mailboxId }));
-    let connection: ImapSimple;
+    if (!localSettings) {
+      const error = new Error(`IMAP settings not found for mailbox ${mailboxId}`);
+      this.logger.warn(error.message);
+      return onError ? onError(error) : null;
+    }
+
+    let connection: ImapSimple | undefined;
     try {
       connection = await connect(this.getSimpleImapConfig(email, localSettings));
-      // connection.on('error', (error) => {
-      //   this.logger.error(`Connection onError for mailbox ${localSettings.mailboxId}`, error.stack);
-      // });
       return await action(connection, localSettings);
     } catch (e) {
-      this.logger.warn(`Connection error for mailbox ${localSettings.mailboxId}. ${e.toString()}`);
-      return onError ? onError(e as Error) : null;
+      const error = e instanceof Error ? e : new Error(String(e));
+      this.logger.warn(
+        `Connection error for mailbox ${localSettings.mailboxId}: ${error.message}`,
+      );
+      return onError ? onError(error) : null;
     } finally {
       connection?.end();
     }

@@ -22,7 +22,8 @@ import { EntityType } from '../../entity-type/entities/entity-type.entity';
 import { EntityTypeService } from '../../entity-type/entity-type.service';
 
 import { EntityService } from '../Entity/EntityService';
-
+import { Buffer as NodeBuffer } from 'node:buffer';
+type NodeBuf = import('node:buffer').Buffer;
 type SystemFieldName = 'Board' | 'Stage' | 'Name' | 'Owner';
 type SystemFieldType = Record<SystemFieldName, SystemFieldName>;
 const SystemField: SystemFieldType = {
@@ -109,7 +110,13 @@ export class ImportService {
 
   public async importDataForEntityType(accountId: number, user: User, entityTypeId: number, file: StorageFile) {
     const workbook = new Workbook();
-    await workbook.xlsx.load(file.buffer);
+    const buf: NodeBuf = NodeBuffer.isBuffer(file.buffer)
+         ? (file.buffer as NodeBuf)
+         : NodeBuffer.from(file.buffer as ArrayBuffer) as NodeBuf;
+
+    // ExcelJS expects a Node Buffer at runtime.
+    // If typings still complain, cast to any (runtime is correct).
+    await workbook.xlsx.load(buf as any);
     const worksheet = workbook.worksheets[0];
 
     const importInfos = this.processHeaderRow(worksheet.getRow(1));

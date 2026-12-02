@@ -3,9 +3,9 @@ import { Injectable } from '@nestjs/common';
 import { TokenService, UrlGeneratorService } from '@/common';
 
 const Paths = {
-  downloadPath: '/api/storage/file/:fileId',
-  imagePath: '/api/storage/image/:accountId/:fileId',
-  temporaryPath: '/api/storage/tmp/:token',
+  downloadPath: '/backend/api/storage/file/:fileId',
+  imagePath: '/backend/api/storage/image/:accountId/:fileId',
+  temporaryPath: '/backend/api/storage/tmp/:token',
 } as const;
 
 @Injectable()

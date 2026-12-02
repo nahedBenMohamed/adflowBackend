@@ -55,7 +55,7 @@ export class VoximplantCoreService {
     this._viConfig = this.configService.get<VoximplantConfig>('voximplant');
 
     const credentialsPath = `${process.cwd()}${this._viConfig.credentialsFile}`;
-    this.client = new VoximplantApiClient(credentialsPath);
+    this.client = new VoximplantApiClient({ pathToCredentials: credentialsPath });
   }
 
   public async createChildAccount(account: Account): Promise<ChildAccount | null> {

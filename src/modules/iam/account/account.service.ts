@@ -170,7 +170,6 @@ export class AccountService {
 
     return updatedAccount;
   }
-
   async deleteLogo(account: Account): Promise<Account> {
     if (account.logoId) {
       if (await this.storageService.delete({ accountId: account.id, id: account.logoId })) {

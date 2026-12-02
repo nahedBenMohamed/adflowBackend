@@ -1,1 +1,1 @@
-export * from './aws-s3.provider';
+export * from './local-storage.provider';

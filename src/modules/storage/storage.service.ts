@@ -15,7 +15,7 @@ import { Account } from '@/modules/iam/account/entities/account.entity';
 import { FileUploadResult, ImageOptionsDto } from './dto';
 import { FileInfo } from './entities';
 import { FileInfoResult, StorageFile, TemporaryFile } from './types';
-import { AwsS3Provider } from './providers';
+import { LocalStorageProvider } from './providers';
 import { StorageUrlService } from './storage-url.service';
 
 type Section = 'avatar' | 'logo' | 'photos' | string;
@@ -32,7 +32,7 @@ export class StorageService {
     @InjectRepository(FileInfo)
     private readonly repository: Repository<FileInfo>,
     private readonly tokenService: TokenService,
-    private readonly awsS3Provider: AwsS3Provider,
+    private readonly storageProvider: LocalStorageProvider,
     private readonly urlService: StorageUrlService,
   ) {}
 
@@ -200,7 +200,7 @@ export class StorageService {
   }): Promise<{ file: FileInfo; content: Uint8Array }> {
     const file = await this.repository.findOneBy({ id: fileId, accountId });
     if (file) {
-      const content = await this.awsS3Provider.getFile(file.storePath);
+      const content = await this.storageProvider.getFile(file.storePath);
       return { file, content };
     }
     return null;
@@ -223,7 +223,7 @@ export class StorageService {
   }): Promise<{ content: Readable; mimeType: string }> {
     const file = await this.repository.findOneBy({ id, accountId });
     if (file) {
-      const content = await this.awsS3Provider.getFile(file.storePath);
+      const content = await this.storageProvider.getFile(file.storePath);
       if (options) {
         return {
           content: sharp(content).resize(options.width, options.height),
@@ -239,7 +239,7 @@ export class StorageService {
     const deleteOne = async ({ accountId, id }: { accountId: number; id: string }): Promise<boolean> => {
       const file = await this.repository.findOneBy({ id, accountId });
       if (file) {
-        const deleted = await this.awsS3Provider.deleteFile(file.storePath);
+        const deleted = await this.storageProvider.deleteFile(file.storePath);
         if (deleted) {
           await this.repository.delete(id);
         }
@@ -278,7 +278,7 @@ export class StorageService {
     const id = uuidv4();
     const key = `${path}/${id}`;
     const sha256Hash = crypto.createHash('sha256').update(uploadFile.buffer).digest('base64');
-    const result = await this.awsS3Provider.storeBuffer(
+    const result = await this.storageProvider.storeBuffer(
       key,
       uploadFile.buffer,
       sha256Hash,
